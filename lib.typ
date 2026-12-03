@@ -1,18 +1,40 @@
-#import "@preview/muchpdf:0.1.0": muchpdf
 #import "thesis-template/translations.typ": *
 
-#let page-break(to: "odd", weak: true) = {
+// heading numbering used in appendices (also identifies appendix headings in the outline)
+#let appendix-numbering = "A.1.1"
+
+// default text sizes for 12pt main text (proportions of the original template)
+#let default-text-sizes = (
+  heading-1: 23pt,
+  heading-2: 16pt,
+  heading-3: 14pt,
+  heading-4: 13pt,
+  caption: 10pt, // figure and table captions
+  table: 10pt, // text inside tables
+  title-page-title: 20pt, // thesis title on cover/title page
+  title-page-large: 15pt, // university, faculty and author on cover/title page
+  title-page-small: 10pt, // evidence number on cover/title page
+  section-title: 17pt, // "Acknowledgement" and "Annotation" titles
+)
+
+// where chapters start: "odd" (blank pages added, book style) or none (no blank pages); set by `thesis(blank-pages: ...)`
+#let page-break-to = state("thesis-page-break-to", "odd")
+
+// `to: auto` follows the `blank-pages` setting of `thesis`
+#let page-break(to: auto, weak: true) = {
   set page(numbering: none)
-  pagebreak(to: to, weak: weak)
+  context pagebreak(to: if to == auto { page-break-to.get() } else { to }, weak: weak)
   set page(numbering: "1")
 }
 
 #let thesis(
   thesis-lang: "en", // for Slovak, use "sk"
-  thesis-type: "bp1", // bp1, bp2, dp1, dp2, dp3, etc.
+  thesis-type: "bp1", // bp1, bp2, dp1, dp2, dp3, vib, viss
   paper-size: "a4",
-  // TODO: not used yet in the lib.typ code
-  page-numbering-position: "center", // "book" or "center" (default: "center")
+  margin: auto, // page margins, any value accepted by `page(margin: ...)`
+  page-numbering-position: "center", // "center", "book" (outer edge, for double-sided print) or none (no page numbers)
+  blank-pages: auto, // start parts/chapters on odd pages by adding blank pages; auto = only for "book" numbering, or true/false
+  appendix-page-numbering: "continuous", // "continuous" (A-1, A-2, B-3, ...) or "per-appendix" (A-1, A-2, B-1, ...)
   evidence-number: "FIIT-XXXXX-XXXXXX", // thesis ID number obtained from AIS
   title: (
     en: "The title of the thesis",
@@ -45,14 +67,16 @@
     thesis supervisor.
 
     Napíšte svoje poďakovanie. #underline("Nezabudnite") spomenúť svojho vedúceho práce.
-  ],
+  ], // `none` hides the page
+  honest-declaration: auto, // auto = text from translations, custom content, or `none` to hide the page
   list-of-abbrev: none,
   list-of-figures: true,
   list-of-tables: true,
   appendices: [],
-  // TODO: not used yet in the lib.typ code
   // text sizes
   main-text-size: 12pt, // the document is tested mainly for default value of this variable which is 12pt
+  auto-scale-text-sizes: true, // derive sizes not set in `text-sizes` from `main-text-size` (else fixed 12pt-based defaults)
+  text-sizes: (:), // override any key of `default-text-sizes`, e.g. (heading-1: 24pt)
   body,
 ) = {
   // setting text to selected language for typst paragraph justification (build-in function)
@@ -63,10 +87,34 @@
     return v.at(thesis-lang)
   }
 
+  // resolved text sizes: explicit overrides > scaled or fixed defaults
+  let size = default-text-sizes.pairs().map(((k, v)) => {
+    (k, text-sizes.at(k, default: if auto-scale-text-sizes { v / 12pt * main-text-size } else { v }))
+  }).to-dict()
+
+  // `none`/`false` hide an optional part
+  let enabled(v) = v not in (none, false)
+
+  // blank pages only make sense for double-sided print, so by default they follow "book" numbering
+  let break-to = if blank-pages == true or (blank-pages == auto and page-numbering-position == "book") { "odd" } else { none }
+  page-break-to.update(break-to)
+
   // document global settings
   set document(title: lang(title), author: author)
-  set page(paper: paper-size)
-  set text(font: "STIX Two Text", size: 12pt, spacing: 0.35em)
+  set page(paper: paper-size, margin: margin)
+  set text(font: "STIX Two Text", size: main-text-size, spacing: 0.35em)
+
+  // page number in the footer; blank pages (numbering none) stay unnumbered
+  set page(footer: context {
+    let num = here().page-numbering()
+    if num != none and page-numbering-position != none {
+      let side = if page-numbering-position == "book" {
+        // odd physical pages are right-hand pages -> outer edge is right
+        if calc.odd(here().page()) { right } else { left }
+      } else { center }
+      align(side, counter(page).display(num))
+    }
+  })
   set list(indent: 10pt, body-indent: 9pt, marker: ([•], [--], [∗]))
   set enum(indent: 10pt, body-indent: 9pt, numbering: "1)a)i)")
 
@@ -75,9 +123,9 @@
   set par(leading: 1.5em)
   set heading(numbering: "1.1.1.", supplement: lang(supplements.at("section-supplement")))
 
-  // underline all links based on user choice
+  // underline URL links based on user choice (internal links like references and outline entries stay plain)
   show link: it => {
-    if underline-links {
+    if underline-links and type(it.dest) == str {
       underline[#it]
     } else {
       it
@@ -89,73 +137,48 @@
   show figure: set place(clearance: 15.5pt)
 
   show figure.where(kind: table): set figure.caption(position: top)
-  show figure.where(kind: table): set text(size: 10pt)
+  show figure.where(kind: table): set text(size: size.table)
 
   show figure.where(kind: table): set figure(supplement: lang(supplements.at("table-supplement")), numbering: "1.1")
   show figure.where(kind: image): set figure(supplement: lang(supplements.at("figure-supplement")), numbering: "1.1")
 
-  show figure.caption: set text(size: 10pt)
+  show figure.caption: set text(size: size.caption)
   show figure.caption: set align(start)
 
   show figure.caption.where(kind: table): set align(center)
   show figure.caption.where(kind: image): set align(center)
 
-  // supplement for references and for captions are the same !
-  show figure: fig => {
-    let prefix = (
-      if fig.kind == table [#lang(supplements.at("table-supplement"))] else if fig.kind == image [#lang(
-        supplements.at(
-          "figure-supplement",
-        ),
-      )] else [#fig.supplement]
-    )
-
-    let heading-levels = counter(heading).get().first()
-    let numbers = numbering(fig.numbering, ..fig.counter.at(fig.location()))
-
-    show figure.caption: it => [#prefix~#heading-levels\.#numbers: #it.body]
-    fig
+  // "Figure 2.1" / "Table A.3": supplement + chapter (or appendix letter) + number within the chapter;
+  // used by captions, references and list of figures/tables so all three always match
+  let fig-label(fig) = {
+    let loc = fig.location()
+    let num = numbering(fig.numbering, ..fig.counter.at(loc))
+    let chapter = query(selector(heading.where(level: 1)).before(loc))
+    // no chapter prefix before the first chapter or in unnumbered chapters (e.g. Resumé)
+    if chapter != () and chapter.last().numbering != none {
+      let prefix = numbering(chapter.last().numbering, counter(heading).at(loc).first()).trim(".", at: end)
+      num = prefix + "." + num
+    }
+    [#fig.supplement~#num]
   }
 
-  // ------------- INFO FIGURE AND TABLE COUNTING ----------
-  // show heading.where(level: 1): it => {
-  //   counter(figure.where(kind: image)).update(0)
-  //   counter(figure.where(kind: table)).update(0)
-  //   it
-  // }
-  // set figure(numbering: (..num) =>
-  //   numbering("1.1", counter(heading).get().first(), num.pos().first())
-  // )
-  // -------------------------------------------------------
+  show figure: fig => {
+    if fig.numbering == none { return fig }
+    show figure.caption: it => [#fig-label(fig): #it.body]
+    fig
+  }
 
   // references setup
   // configure equation numbering and spacing
   set math.equation(numbering: "(1)")
   show math.equation: set block(spacing: 2em)
 
-  // configure appearance of equation references
+  // configure appearance of equation and figure references
   show ref: it => {
     if it.element != none and it.element.func() == math.equation {
       link(it.element.location(), numbering(it.element.numbering, ..counter(math.equation).at(it.element.location())))
-    } else if it.element != none and it.element.func() == figure {
-      let fig = it.element
-      
-      // Get the prefix exactly like in the figure show rule
-      let prefix = (
-        if fig.kind == table [#lang(supplements.at("table-supplement"))] 
-        else if fig.kind == image [#lang(supplements.at("figure-supplement"))] 
-        else [#fig.supplement]
-      )
-
-      //  We must query the heading counter AT THE FIGURE'S LOCATION, 
-      // not at the reference's location.
-      let heading-levels = counter(heading).at(fig.location()).first()
-      
-      // Get the figure's raw number
-      let numbers = numbering(fig.numbering, ..fig.counter.at(fig.location()))
-
-      // Construct the link content to match your caption format exactly
-      link(fig.location(), [#prefix~#heading-levels\.#numbers])
+    } else if it.element != none and it.element.func() == figure and it.element.numbering != none {
+      link(it.element.location(), fig-label(it.element))
     } else {
       it
     }
@@ -180,7 +203,7 @@
       counter(figure.where(kind: table)).update(0)
 
 
-      set text(size: 23pt)
+      set text(size: size.heading-1)
       show: block.with(above: 15pt, below: 2em, sticky: true)
       if it.numbering != none {
         numbering("1", deepest)
@@ -188,15 +211,15 @@
       }
       it.body
     } else if it.level == 2 {
-      set text(size: 16pt)
+      set text(size: size.heading-2)
       show: block.with(above: 30pt, below: 1.75em, sticky: true)
       it
     } else if it.level == 3 {
-      set text(size: 14pt)
+      set text(size: size.heading-3)
       show: block.with(above: 30pt, below: 1.5em, sticky: true)
       it
     } else if it.level == 4 {
-      set text(size: 13pt)
+      set text(size: size.heading-4)
       show: block.with(above: 30pt, below: 1.5em, sticky: true)
       it
     } else {
@@ -208,17 +231,17 @@
   // cover page
   [
     #set align(center + top)
-    #set text(15pt)
+    #set text(size.title-page-large)
     #lang(university) \
     #lang(faculty) \
-    #set text(10pt)
+    #set text(size.title-page-small)
     #evidence-number \
     #set align(center + horizon)
-    #set text(15pt)
+    #set text(size.title-page-large)
     *#author* \
-    #set text(20pt)
+    #set text(size.title-page-title)
     *#lang(title)* \
-    #set text(12pt)
+    #set text(main-text-size)
     #lang(thesis-type-name.at(thesis-type))
     #set align(left + bottom)
     #lang(supervisor-str): #thesis-supervisor-name \
@@ -227,22 +250,22 @@
     ]
     #lang(date) \
   ]
-  pagebreak(to: "odd")
+  pagebreak(to: break-to)
 
   // title page
   [
     #set align(center + top)
-    #set text(15pt)
+    #set text(size.title-page-large)
     #lang(university) \
     #lang(faculty) \
-    #set text(10pt)
+    #set text(size.title-page-small)
     #evidence-number \
     #set align(center + horizon)
-    #set text(15pt)
+    #set text(size.title-page-large)
     *#author* \
-    #set text(20pt)
+    #set text(size.title-page-title)
     *#lang(title)* \
-    #set text(12pt)
+    #set text(main-text-size)
     #lang(thesis-type-name.at(thesis-type))
     #set align(left + bottom)
     #lang(study-program-str): #lang(study-program) \
@@ -254,54 +277,58 @@
     ]
     #lang(date) \
   ]
-  pagebreak(to: "odd")
+  pagebreak(to: break-to)
 
-  // assignment
+  // assignment: native PDF images (one `image(...)` or an array of them, one per page), each on a full page
   if assignment == none [
     #text(blue)[
-      Input your assignment as `.pdf`. The `.pdf` can be generated by AIS in the `Final Theses` section. Use the `assignment` parameter of `thesis` to set the path to the file, e.g.\ `assignment: "../assets/assignment.pdf"` \
+      Input your assignment as `.pdf`. The `.pdf` can be generated by AIS in the `Final Theses` section. Use the `assignment` parameter of `thesis`, e.g.\ `assignment: image("assets/assignment.pdf")` \
     ]
-  ] else [
-    #muchpdf(
-      read(assignment, encoding: none),
-      // width: 100%,
-    )
-  ]
-  pagebreak(to: "odd")
+  ] else {
+    set image(width: 100%)
+    for p in (if type(assignment) == array { assignment } else { (assignment,) }) {
+      page(margin: 0pt, p)
+    }
+  }
+  pagebreak(to: break-to)
 
   // honest declaration
-  [
-    #set align(bottom)
-    #lang(honest-declaration)
-    #v(3em)
-    #lang(in-place), #lang(date)
-    #set align(right)
-    #v(2em)
-    #for letter in author {
-      [..]
-    }\.\.\.\.
-    #v(1em)
-    #author
-  ]
-  pagebreak(to: "odd")
+  if honest-declaration != none {
+    [
+      #set align(bottom)
+      #if honest-declaration == auto { lang(honest-declaration-str) } else { honest-declaration }
+      #v(3em)
+      #lang(in-place), #lang(date)
+      #set align(right)
+      #v(2em)
+      #for letter in author {
+        [..]
+      }\.\.\.\.
+      #v(1em)
+      #author
+    ]
+    pagebreak(to: break-to)
+  }
 
   // acknowledgement
-  [
-    #set text(size: 17pt)
-    *#lang(acknowledgement-str)* \
-    #v(10pt)
-    #set text(size: 12pt)
-    #set par(leading: 1.5em, justify: true)
-    #acknowledgement
-  ]
-  pagebreak(to: "odd")
+  if acknowledgement != none {
+    [
+      #set text(size: size.section-title)
+      *#lang(acknowledgement-str)* \
+      #v(10pt)
+      #set text(size: main-text-size)
+      #set par(leading: 1.5em, justify: true)
+      #acknowledgement
+    ]
+    pagebreak(to: break-to)
+  }
 
   // annotation is done in special way because it is included in both languages regardless of the thesis language
   let annotate(lang-anotate) = block[
-    #set text(size: 17pt)
+    #set text(size: size.section-title)
     *#(en: "Annotation", sk: "Anotácia").at(lang-anotate)* \
     #v(10pt)
-    #set text(size: 12pt)
+    #set text(size: main-text-size)
     #set par(leading: 0.5em)
     #university.at(lang-anotate) \ \
     #upper[#faculty.at(lang-anotate)] \
@@ -318,22 +345,21 @@
 
       (en: "Author:", sk: "Autor:").at(lang-anotate), author,
 
-      if thesis-type.find("bp") == "bp" [
+      if thesis-type.starts-with("bp") [
         #thesis-type-name.at("bp2").at(lang-anotate):
-      ] else if thesis-type.find("dp") == "dp" [
+      ] else if thesis-type.starts-with("dp") [
         #thesis-type-name.at("dp3").at(lang-anotate):
+      ] else [
+        // research types (vib, viss) use their own name
+        #thesis-type-name.at(thesis-type).at(lang-anotate):
       ],
       title.at(lang-anotate),
 
       (
         en: "Supervisor:",
-        sk: [
-          Vedúci #if thesis-type.find("bp") == "bp" [
-            bakalárskej
-          ] else if thesis-type.find("dp") == "dp" [
-            diplomovej
-          ] práce:
-        ],
+        sk: if thesis-type.starts-with("bp") [Vedúci bakalárskej práce:]
+          else if thesis-type.starts-with("dp") [Vedúci diplomovej práce:]
+          else [Vedúci práce:],
       ).at(lang-anotate),
       [#thesis-supervisor-name],
 
@@ -345,7 +371,7 @@
       },
     )
 
-    #set text(size: 12pt)
+    #set text(size: main-text-size)
     #set par(leading: 1.4em, justify: true)
     #date.at(lang-anotate)
     #v(1em)
@@ -353,41 +379,29 @@
   ]
 
   annotate("sk")
-  pagebreak(to: "odd")
+  pagebreak(to: break-to)
 
   annotate("en")
-  pagebreak(to: "odd")
+  pagebreak(to: break-to)
 
   // table of contents (1)
   set page(numbering: "I")
   // make 1st level headings bold in the outline
   show outline.entry: it => {
     if it.element != none and it.element.func() == heading and it.level == 1 {
-      strong(it)
-
-      // show "Appendices" section" after References if there are appendices
-      if it.element.body.func() != text and appendices != [] {
-        strong(lang(supplements.at("appendix-supplement-plural")))
+      if it.element.numbering == appendix-numbering {
+        // guideline form: "Appendix A: Title"; written into the body, not as prefix, so `indent: auto`
+        // does not widen the number column of all entries
+        strong(link(it.element.location(), it.indented(
+          none,
+          [#lang(supplements.at("appendix-supplement-singular"))~#it.prefix(): ] + it.inner(),
+        )))
+      } else {
+        strong(it)
       }
-    } else if it.element != none and it.element.func() == figure {
-      let fig = it.element
-      
-      // Determine prefix string (Table / Figure)
-      let prefix = (
-        if fig.kind == table [#lang(supplements.at("table-supplement"))] 
-        else if fig.kind == image [#lang(supplements.at("figure-supplement"))] 
-        else [#fig.supplement]
-      )
-
-      // Get chapter and local position numbers relative to figure location
-      let heading-levels = counter(heading).at(fig.location()).first()
-      let numbers = numbering(fig.numbering, ..fig.counter.at(fig.location()))
-      // We pass our formatted [Figure X.Y] prefix to it.indented, which keeps the 
-      // core table of contents structure perfectly safe and version-agnostic!
-      link(fig.location(), it.indented(
-        [#prefix~#heading-levels\.#numbers\:], 
-        it.inner()
-      ))
+    } else if it.element != none and it.element.func() == figure and it.element.numbering != none {
+      // "Figure X.Y:" prefix matching captions and references
+      link(it.element.location(), it.indented([#fig-label(it.element):], it.inner()))
     } else {
       it
     }
@@ -397,25 +411,28 @@
   outline(title: lang(toc-str), indent: auto)
 
   // list of abbreviations
-  if list-of-abbrev != none [
+  if enabled(list-of-abbrev) [
     #set heading(numbering: none, outlined: false)
     = #lang(list-of-abbrev-str)
     #list-of-abbrev
   ]
 
   // list of figures
-  if list-of-figures [
+  if enabled(list-of-figures) [
     #outline(title: lang(list-of-figures-str), target: figure.where(kind: image))
   ]
 
   // list of tables
-  if list-of-tables [
+  if enabled(list-of-tables) [
     #outline(title: lang(list-of-tables-str), target: figure.where(kind: table))
   ]
 
   // paragraph setting for the body of the thesis
   set par(spacing: 3em, justify: true, leading: 1em)
+  // flush first so the first chapter page is 1 with or without blank pages (same as for appendices below)
+  page-break()
   set page(numbering: "1")
+  counter(page).update(1)
   body
 
   // display bibliography
@@ -424,51 +441,46 @@
   bibliography
   set par(spacing: 3em, justify: true, leading: 1em)
 
-  // appendices
+  // appendices (skipped when there are none, otherwise the flush below adds a blank last page)
+  if appendices in (none, []) { return }
+  // flush to the next odd page first, so the page counter reset below lands on the first appendix page
+  // (otherwise it depends on whether a blank page follows the bibliography)
+  page-break()
   set page(numbering: (..nums) => {
     let h = counter(heading).get()
+    let n = nums.at(0)
+    // "per-appendix": count from the first page of the current appendix; computed here instead of resetting the
+    // page counter, because a reset inside the heading would come after it and the ToC would show the old value
+    if appendix-page-numbering == "per-appendix" and h.len() > 0 and h.first() > 0 {
+      let starts = query(heading.where(level: 1)).filter(x => x.numbering == appendix-numbering)
+      n = n - counter(page).at(starts.at(h.first() - 1).location()).first() + 1
+    }
     if h.len() > 0 {
       let letter = numbering("A", h.at(0))
-      return letter + "-" + str(nums.at(0))
+      return letter + "-" + str(n)
     }
-    return "A-" + str(nums.at(0))
+    return "A-" + str(n)
   })
 
-  set heading(numbering: "A.1.1", outlined: true)
+  set heading(numbering: appendix-numbering, outlined: true)
   counter(heading).update(0)
 
   show heading.where(level: 1): it => {
     page-break()
-    set text(size: 23pt)
+    // figures and tables are numbered per appendix (A.1, A.2, ...)
+    counter(figure.where(kind: image)).update(0)
+    counter(figure.where(kind: table)).update(0)
+    set text(size: size.heading-1)
     show: block.with(above: 15pt, below: 2em, sticky: true)
+    // guideline form: "Appendix A: Title"
     if it.numbering != none {
-      (
-        text(lang(supplements.at("appendix-supplement-singular")))
-          + text(" ")
-          + numbering("A", counter(heading).get().at(0, default: 0))
-      )
-      h(0.75em, weak: true)
+      [#lang(supplements.at("appendix-supplement-singular")) #numbering("A", counter(heading).get().first()): ]
     }
-    [\ \ #it.body]
+    it.body
   }
 
-  show heading.where(level: 2): it => {
-    set text(size: 16pt)
-    show: block.with(above: 30pt, below: 1.75em, sticky: true)
-    it
-  }
-  show heading.where(level: 3): it => {
-    set text(size: 14pt)
-    show: block.with(above: 30pt, below: 1.5em, sticky: true)
-    it
-  }
+  // level 2-4 appendix headings are styled by the general heading show rule above
 
-  show heading.where(level: 4): it => {
-    set text(size: 13pt)
-    show: block.with(above: 30pt, below: 1.5em, sticky: true)
-    it
-  }
-
-  counter(page).update(0)
+  counter(page).update(1)
   appendices
 }

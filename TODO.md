@@ -27,17 +27,27 @@
 - [x] make the numbering for figures (images and tables) to start with the chapter number (e.g. 1.1, 1.2, 2.1, etc.)
   - [x] add colon after the numbering (e.g. Figure 1.1: Figure title) in List of Figures and List of Tables
   - [x] fix the numbering for figures and tables in text when referencing them (it is correct in LoF/LoT and in captions)
-  - [ ] these fixes caused that `underline links` fearure underlines these references in text so that needs to be addressed
-  - [ ] fix figure and table numbering in appendices (captions)
-- [ ] add header for pages to show the chapter name
-- [ ] add honest-declaration as an option in translations
-- [ ] make honest-declaration and acknowledgement sections optional (not show if none, basically just for testing purposes to toggle off)
-- [ ] add vib/viss/dp0 for (Výskum v .../Research in ...)
-  - [ ] this include changes to title page, mainly the evidence number is replaced with Study program
+  - [x] these fixes caused that `underline links` fearure underlines these references in text so that needs to be addressed (only URL links are underlined now)
+  - [x] fix figure and table numbering in appendices (captions) (e.g. Figure A.1, numbered per appendix)
+  - [x] figures with `numbering: none` no longer crash the build, figures in unnumbered chapters (Resumé) have no chapter prefix
+- [x] fix appendix page counter (first appendix page was A-0 or A-2 depending on whether a blank page followed the bibliography)
+- [x] `none` and `false` both hide list of figures/tables/abbreviations (`none` crashed, `false` printed "false")
+- [x] appendices in ToC and headings in guideline form `Appendix A: Title` (the "Appendices" label was also misplaced after chapters with formatted titles)
+- [x] assignment uses native Typst PDF images instead of `muchpdf` (which broke with Typst 0.15), path is relative to `main.typ`, multiple pages supported
+- [x] make honest-declaration and acknowledgement sections optional (not show if none, basically just for testing purposes to toggle off)
+- [x] add vib/viss for (Výskum v .../Research in ...) as thesis types used instead of bp1,2 / dp1,2,3 (evidence number stays)
+  - [ ] verify title page and annotation against an official/real vib/viss document (the annotation row uses the type name as label, e.g. "Research in Information Security: Title", which wraps in English)
   <!-- - [ ] NOTE: can use plevko's template for inspiration -->
-- [ ] replace concrete values for text sizes, margins, etc. with variables and make them as parameters for user to change
-  - [x] just added 1 param for now and it is not implemented yet
-- [ ] make page numbering position parameter to choose the numbering to be like in a book (on specific side when page is even/odd) or in the middle for just digital version
-  - [x] just added the param however not implemented yet
-- [ ] add some guidelines / explanation to README.md for each param and also for other important stuff
-- [ ] add list of features to README.md
+- [x] replace concrete values for text sizes, margins, etc. with variables and make them as parameters for user to change
+  - [x] `main-text-size`, `text-sizes` (each size overridable), `auto-scale-text-sizes` (derive sizes from main size), `margin`
+- [x] make page numbering position parameter to choose the numbering to be like in a book (on specific side when page is even/odd) or in the middle for just digital version (`"center"`, `"book"`, `none`)
+  - [x] `appendix-page-numbering` parameter: `"continuous"` (A-1, A-2, B-3) or `"per-appendix"` (A-1, A-2, B-1)
+  - [x] `blank-pages` parameter (`auto` = blank pages only with book numbering, `true`/`false`), first chapter is always page 1
+- [x] add some guidelines / explanation to README.md for each param and also for other important stuff
+- [x] add list of features to README.md
+- [ ] add header for pages to show the chapter name (needs a spec: content, line, which pages)
+- [ ] add honest-declaration as an option in translations (unclear what was meant, `honest-declaration` parameter already allows custom text)
+- [ ] option to switch the second supervisor label between "Pedagogický vedúci" / "Departmental advisor" and "Konzultant" / "Consultant" (guidelines allow both; unclear what was originally meant)
+- [ ] possibly remove trailing dot from heading numbers in ToC and headings (`1.` / `1.1.`), guidelines show `1 ÚVOD`
+- [ ] figure kinds other than image/table (e.g. code listings) are not reset per chapter
+- [ ] publish to Typst Universe (translations import in `lib.typ` points into `thesis-template/`)
