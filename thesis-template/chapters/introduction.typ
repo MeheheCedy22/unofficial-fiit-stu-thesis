@@ -1,13 +1,18 @@
 #import "@preview/wordometer:0.1.4": total-words, word-count
 
+// set to false to hide the word count notice below
+#let word-counter-enabled = true
+
 = Introduction <sec:intro>
 
 // you can remove this anytime, it is just for your information and testing for how many words are in this document (idk about accuracy, but seems good)
 // the position in document should not alter the calculation so you can move it anywhere
-#text(red)[
-  Final thesis should have 40 standard pages (recommended). One standard page is defined as 1800 characters per page. This is calculated as 30 rows #sym.times 60 characters per row. You can also calculate it as \~250 words per standard page. This means that you need \~10,000 words for this document.
+#if word-counter-enabled [
+  #text(red)[
+    Final thesis should have 40 standard pages (recommended). One standard page is defined as 1800 characters per page. This is calculated as 30 rows #sym.times 60 characters per row. You can also calculate it as \~250 words per standard page. This means that you need \~10,000 words for this document.
 
-  There is total of #underline([#total-words / 10000]) words in this document to fullfil the requirements of the thesis. Note that there are so many words because of lorem ipsum text. Also note that the accuracy of the word count is not perfect, but it is good enough for this purpose.
+    There is total of #underline([#total-words / 10000]) words in this document to fullfil the requirements of the thesis. Note that there are so many words because of lorem ipsum text. Also note that the accuracy of the word count is not perfect, but it is good enough for this purpose.
+  ]
 ]
 
 #lorem(100)

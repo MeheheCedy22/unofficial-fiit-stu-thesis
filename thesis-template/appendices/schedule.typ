@@ -8,7 +8,7 @@
     if y == 0 { horizon+center }
     else if x == 0 { horizon+center }
     else { horizon+left },
-  [*Semester week number *], [*Description*],
+  [*Semester week \ number *], [*Description*],
   [1], [#lorem(8)],
   [2], [#lorem(8)],
   [3], [#lorem(8)],
@@ -19,7 +19,7 @@
   [8], [#lorem(8)],
   [9], [#lorem(8)],
   [10], [#lorem(8)],
-  [12], [#lorem(8)],
+  [11], [#lorem(8)],
   [12], [#lorem(8)],
 ))
 
@@ -35,7 +35,7 @@
     if y == 0 { horizon+center }
     else if x == 0 { horizon+center }
     else { horizon+left },
-  [*Semester week number *], [*Description*],
+  [*Semester week \ number *], [*Description*],
   [1], [#lorem(8)],
   [2], [#lorem(8)],
   [3], [#lorem(8)],
@@ -46,7 +46,7 @@
   [8], [#lorem(8)],
   [9], [#lorem(8)],
   [10], [#lorem(8)],
-  [12], [#lorem(8)],
+  [11], [#lorem(8)],
   [12], [#lorem(8)],
 ))
 === Plan Evaluation
