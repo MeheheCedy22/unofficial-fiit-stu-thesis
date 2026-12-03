@@ -12,3 +12,6 @@
 # Exclude assets
 
 !thesis-template/assets/**
+# local agent notes
+CLAUDE.md
+AGENTS.md
