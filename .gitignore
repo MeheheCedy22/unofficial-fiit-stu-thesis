@@ -1,7 +1,9 @@
 # main.pdf is also ignored to not commit always when the file is saved
 # if you want to publish the template/thesis, rename main.pdf to thesis.pdf
+# if you want to publish the template/research, rename main.pdf to research.pdf
 *.pdf
 !thesis.pdf
+!research.pdf
 
 *.txt
 *.jpg
@@ -10,8 +12,8 @@
 *.svg
 
 # Exclude assets
-
 !thesis-template/assets/**
+
 # local agent notes
 CLAUDE.md
 AGENTS.md
