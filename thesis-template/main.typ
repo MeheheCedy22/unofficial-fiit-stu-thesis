@@ -10,7 +10,7 @@
 
 #show: thesis.with(
   thesis-lang: "en", // for Slovak, use "sk"
-  thesis-type: "dp1", // bp1, bp2, dp1, dp2, dp3, vib, viss
+  thesis-type: "dp1", // bp1, bp2, dp1, dp2, dp3 (vib, viss: research proposal, see research-template/main.typ)
   paper-size: "a4",
   // margin: (x: 2.5cm, y: 2.5cm), // page margins (default: auto)
   page-numbering-position: "center", // "center", "book" (outer edge, for double-sided print) or none (default: "center")

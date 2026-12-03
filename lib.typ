@@ -1,4 +1,5 @@
 #import "thesis-template/translations.typ": *
+#import "lib-research.typ": research, research-types
 
 // heading numbering used in appendices (also identifies appendix headings in the outline)
 #let appendix-numbering = "A.1.1"
@@ -29,7 +30,7 @@
 
 #let thesis(
   thesis-lang: "en", // for Slovak, use "sk"
-  thesis-type: "bp1", // bp1, bp2, dp1, dp2, dp3, vib, viss
+  thesis-type: "bp1", // bp1, bp2, dp1, dp2, dp3 (vib, viss use the separate template in lib-research.typ)
   paper-size: "a4",
   margin: auto, // page margins, any value accepted by `page(margin: ...)`
   page-numbering-position: "center", // "center", "book" (outer edge, for double-sided print) or none (no page numbers)
@@ -49,6 +50,7 @@
   workplace: "Institute of Computer ... / Ústav počítačového ...",
   date: (en: "20xx, May", sk: "Máj 20xx"),
   assignment: none,
+  assignment-bibliography: none, // vib/viss only: literature of the "Zadanie" page, e.g. bibliography("refs_dp0_assignment.bib")
   bibliography: none,
   bib-style: "ieee",
   underline-links: true,
@@ -79,6 +81,26 @@
   text-sizes: (:), // override any key of `default-text-sizes`, e.g. (heading-1: 24pt)
   body,
 ) = {
+  // research types (VIB / VISS) have their own template
+  if thesis-type in research-types {
+    return research(
+      thesis-lang: thesis-lang,
+      paper-size: paper-size,
+      margin: margin,
+      title: title,
+      author: author,
+      thesis-supervisor-name: thesis-supervisor-name,
+      study-program: study-program,
+      date: date,
+      assignment: assignment,
+      assignment-bibliography: assignment-bibliography,
+      bibliography: bibliography,
+      bib-style: bib-style,
+      underline-links: underline-links,
+      body,
+    )
+  }
+
   // setting text to selected language for typst paragraph justification (build-in function)
   set text(lang: thesis-lang)
 
@@ -122,6 +144,9 @@
   // line spacing {default: set par(leading: 0.65em)} src: https://github.com/typst/typst/issues/106#issuecomment-1497030336
   set par(leading: 1.5em)
   set heading(numbering: "1.1.1.", supplement: lang(supplements.at("section-supplement")))
+  // long headings wrap without hyphenation or stretched spaces (body text is justified + hyphenated)
+  show heading: set text(hyphenate: false)
+  show heading: set par(justify: false)
 
   // underline URL links based on user choice (internal links like references and outline entries stay plain)
   show link: it => {
@@ -347,19 +372,14 @@
 
       if thesis-type.starts-with("bp") [
         #thesis-type-name.at("bp2").at(lang-anotate):
-      ] else if thesis-type.starts-with("dp") [
-        #thesis-type-name.at("dp3").at(lang-anotate):
       ] else [
-        // research types (vib, viss) use their own name
-        #thesis-type-name.at(thesis-type).at(lang-anotate):
+        #thesis-type-name.at("dp3").at(lang-anotate):
       ],
       title.at(lang-anotate),
 
       (
         en: "Supervisor:",
-        sk: if thesis-type.starts-with("bp") [Vedúci bakalárskej práce:]
-          else if thesis-type.starts-with("dp") [Vedúci diplomovej práce:]
-          else [Vedúci práce:],
+        sk: if thesis-type.starts-with("bp") [Vedúci bakalárskej práce:] else [Vedúci diplomovej práce:],
       ).at(lang-anotate),
       [#thesis-supervisor-name],
 

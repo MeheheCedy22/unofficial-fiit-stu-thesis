@@ -35,8 +35,11 @@
 - [x] appendices in ToC and headings in guideline form `Appendix A: Title` (the "Appendices" label was also misplaced after chapters with formatted titles)
 - [x] assignment uses native Typst PDF images instead of `muchpdf` (which broke with Typst 0.15), path is relative to `main.typ`, multiple pages supported
 - [x] make honest-declaration and acknowledgement sections optional (not show if none, basically just for testing purposes to toggle off)
-- [x] add vib/viss for (Výskum v .../Research in ...) as thesis types used instead of bp1,2 / dp1,2,3 (evidence number stays)
-  - [ ] verify title page and annotation against an official/real vib/viss document (the annotation row uses the type name as label, e.g. "Research in Information Security: Title", which wraps in English)
+- [x] vib/viss (Výskum v .../Research in ...) get a completely separate template in `lib-research.typ`, selected by `thesis-type: "vib"/"viss"`
+  - [x] `thesis()` delegates to `research()` in `lib-research.typ`
+  - [x] layout based on the VIB research proposal ("výskumný zámer"): title page, Contents, Zadanie, main part, Literatúra; demo in `research-template/main.typ`
+  - [ ] uses the template font STIX Two Text (the original zámer used Typst's default Libertinus Serif)
+  - [ ] VIB and VISS currently share the same layout; verify against a real VISS document whether it differs
   <!-- - [ ] NOTE: can use plevko's template for inspiration -->
 - [x] replace concrete values for text sizes, margins, etc. with variables and make them as parameters for user to change
   - [x] `main-text-size`, `text-sizes` (each size overridable), `auto-scale-text-sizes` (derive sizes from main size), `margin`

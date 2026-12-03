@@ -27,7 +27,7 @@
     en: "Master's Thesis",
     sk: "Diplomová práca",
   ),
-  // research types, used instead of bp/dp types
+  // research types (course names), the research template in lib-research.typ shows `research-proposal-str` instead
   vib: (
     en: "Research in Information Security",
     sk: "Výskum v informačnej bezpečnosti",
@@ -64,6 +64,15 @@
     en: "Appendices",
     sk: "Prílohy",
   ),
+)
+// research proposal (VIB / VISS, lib-research.typ)
+#let research-proposal-str = (
+  en: "Master's Thesis Research Proposal",
+  sk: "Výskumný zámer Diplomovej práce",
+)
+#let research-assignment-str = (
+  en: "Assignment",
+  sk: "Zadanie",
 )
 // Miscellaneous translations
 #let supervisor-str = (

@@ -10,7 +10,7 @@ It was created to make writing theses easier with [Typst](https://typst.app/home
 
 For local use, first you need to install Typst. You can find the installation instructions and other usefull information on their [Github repository](https://github.com/typst/typst). It is recommended to use `VS Code` with the [tinymist extension](https://marketplace.visualstudio.com/items?itemName=myriad-dreamin.tinymist) for good writing experience, but you can also use any other editor.
 
-Typst 0.14 or newer is required (the assignment is inserted as a native PDF image).
+Typst 0.14 or newer is required (the assignment is inserted as a native PDF image); `assignment-bibliography` (VIB / VISS) needs Typst 0.15 (multiple bibliographies).
 
 If you want to use this template, because it has not been yet uploaded to [Typst Universe](https://typst.app/universe/) you need to clone this repository and then you can start modying the `.typ` files mainly [main.typ](./thesis-template/main.typ) and other content files in the [thesis-template](./thesis-template/) directory.
 
@@ -22,7 +22,7 @@ If you do not have or do not want to use Typst locally, you can use the [Typst W
 
 - cover page, title page, assignment (PDF), honest declaration, acknowledgement and annotations (SK + EN) in the order required by the FIIT STU guidelines
 - English and Slovak thesis language (`thesis-lang`), all fixed texts in [translations.typ](./thesis-template/translations.typ)
-- thesis types: BP1, BP2, DP1, DP2, DP3 and research types VIB / VISS (used instead of BP/DP)
+- thesis types: BP1, BP2, DP1, DP2, DP3, and the research proposal ("výskumný zámer") for VIB / VISS with its own layout (title page, Contents, Zadanie, main part, Literatúra), example in [research-template/main.typ](./research-template/main.typ)
 - book style layout for double-sided print: blank pages so every chapter and appendix starts on an odd (right) page (on by default with `"book"` numbering, configurable), blank pages are not numbered
 - page numbering: roman in preliminaries, arabic in the main part, `A-1` style in appendices (continuous `A-1, A-2, B-3` or per appendix `A-1, A-2, B-1`); centered, on the outer edge (`"book"`) or hidden
 - table of contents, optional list of abbreviations, list of figures and list of tables
@@ -45,7 +45,7 @@ Example of rendered document can be found in the [thesis.pdf](./thesis-template/
 | Parameter | Default | Description |
 |---|---|---|
 | `thesis-lang` | `"en"` | language of the thesis, `"en"` or `"sk"` |
-| `thesis-type` | `"bp1"` | `"bp1"`, `"bp2"`, `"dp1"`, `"dp2"`, `"dp3"`, `"vib"`, `"viss"` (VIB / VISS research types are used instead of BP/DP types) |
+| `thesis-type` | `"bp1"` | `"bp1"`, `"bp2"`, `"dp1"`, `"dp2"`, `"dp3"`; `"vib"` / `"viss"` switch to the research proposal template in `lib-research.typ` (see [research-template/main.typ](./research-template/main.typ)); it uses only `thesis-lang`, `paper-size`, `margin`, `title`, `author`, `thesis-supervisor-name`, `study-program`, `date`, `assignment` (text of the "Zadanie" page), `assignment-bibliography`, `bibliography`, `bib-style`, `underline-links` |
 | `paper-size` | `"a4"` | paper size |
 | `margin` | `auto` | page margins, anything accepted by Typst `page(margin: ...)`, e.g. `(x: 2.5cm, y: 2.5cm)` |
 | `page-numbering-position` | `"center"` | `"center"`, `"book"` (outer edge, for double-sided print) or `none` (no page numbers) |
@@ -60,6 +60,7 @@ Example of rendered document can be found in the [thesis.pdf](./thesis-template/
 | `study-field`, `workplace` | | in the language of the thesis |
 | `date` | | `(en: "2026, May", sk: "Máj 2026")` |
 | `assignment` | `none` | `image("assets/assignment.pdf")`, or an array of images for more pages, e.g. `(image("assets/assignment.pdf", page: 1), image("assets/assignment.pdf", page: 2))`; path is relative to `main.typ` |
+| `assignment-bibliography` | `none` | VIB / VISS only: literature of the "Zadanie" page, e.g. `bibliography("refs_dp0_assignment.bib")`; lists all entries of the file with its own numbering, separate from `bibliography` |
 | `bibliography` | `none` | e.g. `bibliography("refs.bib")` |
 | `bib-style` | `"ieee"` | or `"iso-690-numeric"`, `"iso-690-author-date"` |
 | `underline-links` | `true` | underline URL links (references to figures, sections etc. are never underlined) |
