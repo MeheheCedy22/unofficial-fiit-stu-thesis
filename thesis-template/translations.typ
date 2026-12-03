@@ -27,6 +27,15 @@
     en: "Master's Thesis",
     sk: "Diplomová práca",
   ),
+  // research types, used instead of bp/dp types
+  vib: (
+    en: "Research in Information Security",
+    sk: "Výskum v informačnej bezpečnosti",
+  ),
+  viss: (
+    en: "Research in Intelligent Software Systems",
+    sk: "Výskum inteligentných softvérových systémov",
+  ),
 )
 // supplements are for references in text but also for the captions
 #let supplements = (
@@ -50,6 +59,7 @@
     en: "Appendix",
     sk: "Príloha",
   ),
+  // currently unused (kept for custom use)
   appendix-supplement-plural: (
     en: "Appendices",
     sk: "Prílohy",
@@ -84,7 +94,7 @@
   en: "Annotation",
   sk: "Anotácia",
 )
-#let honest-declaration = (
+#let honest-declaration-str = (
   en: [
     I honestly declare that I prepared this thesis independently, on
     the basis of consultations and using the cited literature.
