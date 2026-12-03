@@ -1,0 +1,16 @@
+[package]
+name = "unofficial-fiit-stu-thesis"
+version = "0.1.0"
+entrypoint = "lib.typ"
+repository = "https://github.com/MeheheCedy22/unofficial-fiit-stu-thesis"
+authors = ["Marek Čederle <marek@cederle.com>"]
+license = "MIT"
+description = "Unofficial thesis template for FIIT STU (Slovak University of Technology in Bratislava)"
+keywords = ["FIIT", "STU", "Slovak University of Technology", "thesis", "bachelor thesis", "master thesis", "Slovak"]
+categories = ["thesis"]
+disciplines = ["computer-science", "engineering"]
+
+[template]
+path = "thesis-template"
+entrypoint = "main.typ"
+thumbnail = "thumbnail.png"
